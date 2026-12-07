@@ -99,6 +99,15 @@ body {
 
 button:focus-visible, .slides:focus-visible { outline: 3px solid #b3955e; outline-offset: -3px; }
 
+/* ===== PCデスクトップ：画像のアスペクト比に合わせてLP高さを制限 ===== */
+@media (min-width: 601px) {
+  body { align-items: center; }
+  /* 画像(1086×1448) + CTAバナー(1983×793) の自然な高さに収める */
+  .lp {
+    height: min(100svh, calc(480px * 1448 / 1086 + 480px * 793 / 1983));
+  }
+}
+
 /* ===== CTAフッター ===== */
 .cta {
   flex-shrink: 0;
