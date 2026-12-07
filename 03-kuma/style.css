@@ -1,20 +1,19 @@
 :root {
   color-scheme: light;
   font-family: "Helvetica Neue", "Noto Sans JP", sans-serif;
-  background: #f3f6f0;
+  background: #fff;
   color: #52634d;
-  /* 本文画像4:3 ＋ CTA画像793:1983。画面の高さに全体を収めます。 */
-  --lp-width: min(100vw, calc((100svh - env(safe-area-inset-bottom)) / 1.733232));
+  --lp-width: 100vw;
 }
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100svh; display: grid; place-items: center; background: #f3f6f0; }
-.lp { width: var(--lp-width); background: #fff; box-shadow: 0 0 50px #40513912; }
+body { margin: 0; min-height: 100svh; background: #fff; }
+.lp { width: 100%; background: #fff; }
 
-/* スマホ：OBERIAと同様に横幅いっぱい・縦も画面いっぱい */
-@media (max-width: 600px) {
-  :root { --lp-width: 100vw; }
-  body { place-items: start; background: #fff; }
-  .lp { box-shadow: none; min-height: 100svh; }
+/* タブレット以上：480px幅にまとめてセンタリング */
+@media (min-width: 600px) {
+  body { display: grid; place-items: start center; background: #f3f6f0; }
+  .lp { width: 480px; box-shadow: 0 0 30px #0001; min-height: 100svh; }
+  :root { --lp-width: 480px; }
 }
 .carousel { position: relative; }
 .slides {
