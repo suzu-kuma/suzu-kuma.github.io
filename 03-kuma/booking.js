@@ -1,59 +1,66 @@
-(() => {
-  const form = document.querySelector('#reservation-form');
-  if (!form) return;
+// 予約日制御：今日から3日後以降、日曜・月曜・祝日は選択不可
+(function() {
+  var holidays = [
+    '2026-01-01','2026-01-12','2026-02-11','2026-02-23',
+    '2026-03-20','2026-04-29','2026-05-03','2026-05-04',
+    '2026-05-05','2026-05-06','2026-07-20','2026-08-11',
+    '2026-09-21','2026-09-22','2026-09-23','2026-10-12',
+    '2026-11-03','2026-11-23',
+    '2027-01-01','2027-01-11','2027-02-11','2027-02-23',
+    '2027-03-21','2027-03-22','2027-04-29','2027-05-03',
+    '2027-05-04','2027-05-05','2027-07-19','2027-08-11',
+    '2027-09-20','2027-09-23','2027-10-11','2027-11-03',
+    '2027-11-23'
+  ];
+  function isHoliday(str) { return holidays.indexOf(str) !== -1; }
 
-  // 第2・第3希望日の表示制御
-  const pref2 = document.querySelector('#preference-2');
-  const pref3 = document.querySelector('#preference-3');
-  const date1Input = form.querySelector('[name="date1"]');
-  const date2Input = form.querySelector('[name="date2"]');
+  var today = new Date();
+  today.setHours(0,0,0,0);
+  var minDate = new Date(today);
+  minDate.setDate(minDate.getDate() + 3);
+  var y = minDate.getFullYear();
+  var m = ('0' + (minDate.getMonth() + 1)).slice(-2);
+  var d = ('0' + minDate.getDate()).slice(-2);
+  var minStr = y + '-' + m + '-' + d;
+  ['date1'].forEach(function(n) {
+    var el = document.querySelector('input[name="' + n + '"]');
+    if (el) el.min = minStr;
+  });
 
-  if (date1Input && pref2) {
-    date1Input.addEventListener('change', () => {
-      if (date1Input.value) {
-        pref2.hidden = false;
-        pref2.disabled = false;
-      }
-    });
-  }
-  if (date2Input && pref3) {
-    date2Input.addEventListener('change', () => {
-      if (date2Input.value) {
-        pref3.hidden = false;
-        pref3.disabled = false;
-      }
-    });
-  }
-
-  // 日付の最小値を今日に設定
-  const today = new Date().toISOString().split('T')[0];
-  form.querySelectorAll('input[type="date"]').forEach(el => { el.min = today; });
-
-  // フォーム送信
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const submit = form.querySelector('.form-submit');
-    const status = form.querySelector('.form-status');
-    submit.disabled = true;
-    if (status) status.textContent = '';
-
-    const data = new FormData(form);
-
-    try {
-      const response = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        body: data,
-      });
-      const json = await response.json();
-      if (json.success) {
-        window.location.href = '/kuma-thanks/';
-      } else {
-        if (status) status.textContent = '送信に失敗しました。お電話にてお問い合わせください。';
-        submit.disabled = false;
-      }
-    } catch {
-      if (status) status.textContent = '通信エラーが発生しました。お電話にてお問い合わせください。';
-      submit.disabled = false;
+  document.addEventListener('change', function(e) {
+    if (!e.target.name || !['date1'].includes(e.target.name)) return;
+    var parts = e.target.value.split('-');
+    if (parts.length < 3) return;
+    var day = new Date(parts[0], parts[1] - 1, parts[2]).getDay();
+    if (day === 0 || day === 1 || isHoliday(e.target.value)) {
+      alert('休診日（日曜・月曜・祝日）のため選択できません。別の日程をお選びください。');
+      e.target.value = '';
     }
   });
 })();
+
+// フォーム送信処理
+document.getElementById('reservation-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  var form = this;
+  var btn = form.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  btn.textContent = '送信中...';
+  var data = new FormData(form);
+  fetch('https://api.web3forms.com/submit', { method: 'POST', body: data })
+    .then(function(res) { return res.json(); })
+    .then(function(json) {
+      if (json.success) {
+        window.location.href = '/eye-thanks/';
+      } else {
+        alert('送信に失敗しました。お電話（082-222-6671）にてご連絡ください。');
+        btn.disabled = false;
+        btn.textContent = '送信する';
+      }
+    })
+    .catch(function() {
+      alert('送信に失敗しました。お電話（082-222-6671）にてご連絡ください。');
+      btn.disabled = false;
+      btn.textContent = '送信する';
+    });
+});
