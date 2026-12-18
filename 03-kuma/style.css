@@ -172,3 +172,9 @@ button:focus-visible, .slides:focus-visible { outline: 3px solid #b3955e; outlin
 .booking-notes a { color: inherit; }
 .booking-slide input:focus-visible, .booking-slide select:focus-visible, .booking-slide textarea:focus-visible { outline: 2px solid #4baf9a; outline-offset: 2px; }
 .booking-slide [hidden] { display: none !important; }
+
+/* ===== スマホ：画像と予約ボタンをくっつけて上下中央に置く。画面が短いときは画像を縮めて重ねない ===== */
+@media (max-width: 600px) {
+  .lp { justify-content: center; }
+  .carousel { flex: 0 1 calc(min(100vw, 480px) * 1448 / 1086); }
+}
