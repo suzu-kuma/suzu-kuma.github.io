@@ -775,6 +775,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       '2027-11-23'
     ];
     function isHoliday(str) { return holidays.indexOf(str) !== -1; }
+    var specialOpenDates = ['2026-12-27','2026-12-28']; // 臨時診療日（日曜・月曜でも選択可）
 
     var today = new Date();
     today.setHours(0,0,0,0);
@@ -793,7 +794,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       var parts = e.target.value.split('-');
       if (parts.length < 3) return;
       var day = new Date(parts[0], parts[1] - 1, parts[2]).getDay();
-      if (day === 0 || day === 1 || isHoliday(e.target.value)) {
+      if (specialOpenDates.indexOf(e.target.value) === -1 && (day === 0 || day === 1 || isHoliday(e.target.value))) {
         alert('休診日（日曜・月曜・祝日・年末年始）のため選択できません。別の日程をお選びください。');
         e.target.value = '';
       }
